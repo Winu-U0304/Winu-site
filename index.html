@@ -171,8 +171,13 @@
             transition: background-color 0.15s;
         }
 
-        .btn-dark:hover {
+        .btn-dark:hover:not(:disabled) {
             background-color: #374151;
+        }
+
+        .btn-dark:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .btn-outline {
@@ -189,6 +194,21 @@
 
         .btn-outline:hover {
             background-color: #f1f5f9;
+        }
+
+        .btn-danger-sm {
+            background-color: #b93838;
+            color: #ffffff;
+            border: none;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-danger-sm:hover {
+            background-color: #9e2d2d;
         }
 
         .post-list {
@@ -212,6 +232,12 @@
             font-size: 12px;
             color: #6b7280;
             margin-bottom: 6px;
+        }
+
+        .post-meta-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .post-author {
@@ -255,6 +281,7 @@
         .fullscreen-topbar {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 12px;
             padding: 12px 16px;
             background: #ffffff;
@@ -262,6 +289,12 @@
             position: sticky;
             top: 0;
             z-index: 10;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .back-btn {
@@ -299,7 +332,8 @@
             margin: 0 auto;
         }
 
-        .modal-form-card {
+        .modal-form-card,
+        .admin-panel-card {
             background: #ffffff;
             border: 1px solid #e5e7eb;
             border-radius: 12px;
@@ -357,6 +391,22 @@
             background: #f0fdf4;
             color: #166534;
             border: 1px solid #bbf7d0;
+        }
+
+        .admin-toggle-wrap {
+            margin-top: 24px;
+            text-align: right;
+        }
+
+        .admin-inline-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .admin-inline-row .form-input {
+            flex: 1 1 180px;
         }
 
         /* バグ報告ボタンのデザイン */
@@ -514,8 +564,11 @@
     <!-- ===== 全画面表示オーバーレイ（スマホの設定画面風・左上に戻るボタン） ===== -->
     <div class="board-fullscreen" id="boardFullscreen" aria-hidden="true">
         <div class="fullscreen-topbar">
-            <button type="button" class="back-btn" id="closeFullscreenBtn">← 戻る</button>
-            <h3 class="fullscreen-title" id="fullscreenTitle">掲示板</h3>
+            <div class="topbar-left">
+                <button type="button" class="back-btn" id="closeFullscreenBtn">← 戻る</button>
+                <h3 class="fullscreen-title" id="fullscreenTitle">掲示板</h3>
+            </div>
+            <span id="adminBadge" style="display:none; font-size:12px; font-weight:600; color:#166534; background:#dcfce7; padding:4px 10px; border-radius:999px;">管理者ログイン中</span>
         </div>
 
         <div class="fullscreen-content">
@@ -539,6 +592,29 @@
 
             <div class="board-status" id="fullscreenStatusText"></div>
             <div class="post-list" id="allPostList"></div>
+
+            <!-- 管理者ログイン欄（全画面表示の下部） -->
+            <div class="admin-toggle-wrap">
+                <button type="button" class="btn-outline" id="toggleAdminPanelBtn">管理者メニュー</button>
+            </div>
+
+            <div class="admin-panel-card" id="adminPanelCard" style="display:none; margin-top:12px;">
+                <div id="adminLoginArea">
+                    <p style="margin:0 0 10px; font-size:13px; color:#374151; font-weight:600;">管理者ログイン（投稿の削除権限）</p>
+                    <form id="adminLoginForm" class="admin-inline-row">
+                        <input type="email" id="adminEmailInput" class="form-input" placeholder="管理者メールアドレス" required>
+                        <input type="password" id="adminPasswordInput" class="form-input" placeholder="パスワード" required>
+                        <button type="submit" class="btn-dark" id="adminLoginBtn">ログイン</button>
+                    </form>
+                </div>
+
+                <div id="adminLoggedInArea" style="display:none;">
+                    <div class="admin-inline-row" style="justify-content:space-between;">
+                        <span id="adminUserText" style="font-size:13px; color:#374151;"></span>
+                        <button type="button" class="btn-outline" id="adminLogoutBtn">ログアウト</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -553,10 +629,12 @@
         const SUPABASE_URL = "https://ipfshpmesugopabyemko.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_1r7MXVyC-HWRyWhA1sZSxw_R20xoe1S";
         const TABLE_NAME = "board_posts";
+        const COOLDOWN_SECONDS = 15; // 連投制限（秒）
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentPosts = [];
+        let currentSession = null;
 
         const previewPostList = document.getElementById("previewPostList");
         const allPostList = document.getElementById("allPostList");
@@ -575,6 +653,17 @@
         const messageInput = document.getElementById("messageInput");
         const submitPostBtn = document.getElementById("submitPostBtn");
         const boardBanner = document.getElementById("boardBanner");
+
+        const toggleAdminPanelBtn = document.getElementById("toggleAdminPanelBtn");
+        const adminPanelCard = document.getElementById("adminPanelCard");
+        const adminLoginArea = document.getElementById("adminLoginArea");
+        const adminLoggedInArea = document.getElementById("adminLoggedInArea");
+        const adminLoginForm = document.getElementById("adminLoginForm");
+        const adminEmailInput = document.getElementById("adminEmailInput");
+        const adminPasswordInput = document.getElementById("adminPasswordInput");
+        const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+        const adminUserText = document.getElementById("adminUserText");
+        const adminBadge = document.getElementById("adminBadge");
 
         function showBanner(type, text) {
             boardBanner.className = "message-banner " + type;
@@ -598,7 +687,21 @@
             });
         }
 
-        function renderPostItems(container, posts) {
+        function isAdminLoggedIn() {
+            return Boolean(currentSession && currentSession.user);
+        }
+
+        function updateAdminUI() {
+            const loggedIn = isAdminLoggedIn();
+            adminBadge.style.display = loggedIn ? "inline-block" : "none";
+            adminLoginArea.style.display = loggedIn ? "none" : "block";
+            adminLoggedInArea.style.display = loggedIn ? "block" : "none";
+            if (loggedIn) {
+                adminUserText.textContent = `ログイン中：${currentSession.user.email}`;
+            }
+        }
+
+        function renderPostItems(container, posts, showDelete) {
             container.innerHTML = "";
             if (!posts || posts.length === 0) {
                 const empty = document.createElement("div");
@@ -619,15 +722,28 @@
                 author.className = "post-author";
                 author.textContent = post.author || "匿名";
 
+                const rightBox = document.createElement("div");
+                rightBox.className = "post-meta-right";
+
                 const time = document.createElement("span");
                 time.textContent = formatDate(post.created_at);
+                rightBox.appendChild(time);
+
+                if (showDelete && isAdminLoggedIn() && post.id) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn-danger-sm";
+                    delBtn.textContent = "削除";
+                    delBtn.addEventListener("click", () => deletePost(post.id));
+                    rightBox.appendChild(delBtn);
+                }
 
                 const body = document.createElement("p");
                 body.className = "post-body";
                 body.textContent = post.content || "";
 
                 meta.appendChild(author);
-                meta.appendChild(time);
+                meta.appendChild(rightBox);
                 item.appendChild(meta);
                 item.appendChild(body);
                 container.appendChild(item);
@@ -635,8 +751,8 @@
         }
 
         function updateViews() {
-            renderPostItems(previewPostList, currentPosts.slice(0, 3));
-            renderPostItems(allPostList, currentPosts);
+            renderPostItems(previewPostList, currentPosts.slice(0, 3), false);
+            renderPostItems(allPostList, currentPosts, true);
 
             const countText = `投稿数：${currentPosts.length}件`;
             boardStatusText.textContent = countText;
@@ -659,6 +775,32 @@
 
             currentPosts = data || [];
             updateViews();
+        }
+
+        async function deletePost(postId) {
+            if (!isAdminLoggedIn()) {
+                showBanner("error", "削除するには管理者ログインが必要です。");
+                return;
+            }
+            if (!window.confirm("この投稿を削除しますか？")) {
+                return;
+            }
+
+            clearBanner();
+            const { error } = await supabaseClient
+                .from(TABLE_NAME)
+                .delete()
+                .eq("id", postId);
+
+            if (error) {
+                console.error("削除エラー:", error);
+                showBanner("error", "削除に失敗しました。管理者ポリシー（DELETE）を確認してください。");
+                return;
+            }
+
+            currentPosts = currentPosts.filter((p) => p.id !== postId);
+            updateViews();
+            showBanner("success", "投稿を削除しました。");
         }
 
         function openFullscreen(mode) {
@@ -688,9 +830,60 @@
         openMoreFullscreenBtn.addEventListener("click", () => openFullscreen("more"));
         closeFullscreenBtn.addEventListener("click", closeFullscreen);
 
+        toggleAdminPanelBtn.addEventListener("click", () => {
+            adminPanelCard.style.display = adminPanelCard.style.display === "none" ? "block" : "none";
+        });
+
+        adminLoginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearBanner();
+
+            const email = adminEmailInput.value.trim();
+            const password = adminPasswordInput.value;
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+            if (error) {
+                console.error("ログインエラー:", error);
+                showBanner("error", "管理者ログインに失敗しました。メールアドレスとパスワードを確認してください。");
+                return;
+            }
+
+            currentSession = data.session;
+            adminPasswordInput.value = "";
+            updateAdminUI();
+            updateViews();
+            showBanner("success", "管理者としてログインしました。投稿に「削除」ボタンが表示されます。");
+        });
+
+        adminLogoutBtn.addEventListener("click", async () => {
+            await supabaseClient.auth.signOut();
+            currentSession = null;
+            updateAdminUI();
+            updateViews();
+            showBanner("success", "ログアウトしました。");
+        });
+
+        // 連投クールダウン判定
+        function checkCooldownRemaining() {
+            const lastTime = Number(localStorage.getItem("winu_board_last_post") || "0");
+            if (!lastTime) return 0;
+            const elapsedSec = Math.floor((Date.now() - lastTime) / 1000);
+            return Math.max(0, COOLDOWN_SECONDS - elapsedSec);
+        }
+
         postForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             clearBanner();
+
+            const remaining = checkCooldownRemaining();
+            if (remaining > 0) {
+                showBanner("error", `連投防止のため、あと${remaining}秒待ってから投稿してください。`);
+                return;
+            }
 
             const author = authorInput.value.trim() || "匿名";
             const content = messageInput.value.trim();
@@ -714,9 +907,11 @@
 
             if (error) {
                 console.error("追加エラー:", error);
-                showBanner("error", "追加に失敗しました。Supabase側のテーブル・RLS設定を確認してください。");
+                showBanner("error", "追加に失敗しました。時間をおいて再度お試しください。");
                 return;
             }
+
+            localStorage.setItem("winu_board_last_post", String(Date.now()));
 
             if (data) {
                 currentPosts = [data, ...currentPosts];
@@ -729,7 +924,19 @@
             showBanner("success", "掲示板に追加しました。");
         });
 
-        loadPosts();
+        // セッション状態の確認と初期読み込み
+        (async () => {
+            const { data } = await supabaseClient.auth.getSession();
+            currentSession = data.session;
+            updateAdminUI();
+            await loadPosts();
+        })();
+
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            currentSession = session;
+            updateAdminUI();
+            updateViews();
+        });
     </script>
 </body>
 </html>
