@@ -510,67 +510,7 @@
     </main>
 
     <!-- ===== 全画面表示オーバーレイ（スマホの設定画面風） ===== -->
-    <div class="board-fullscreen" id="boardFullscreen" aria-hidden="true">
-        <div class="fullscreen-topbar">
-            <button type="button" class="back-btn" id="closeFullscreenBtn">← 戻る</button>
-            <h3 class="fullscreen-title" id="fullscreenTitle">掲示板</h3>
-        </div>
-
-        <div class="fullscreen-content">
-            <div class="modal-form-card" id="fullscreenFormCard">
-                <div class="message-banner" id="boardBanner"></div>
-
-                <form id="postForm">
-                    <div class="form-group">
-                        <label for="authorInput">名前（任意・未入力なら「匿名」）</label>
-                        <input type="text" id="authorInput" class="form-input" maxlength="25" placeholder="例：ウィーヌ / 通りすがり">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="messageInput">追加するテキスト</label>
-                        <textarea id="messageInput" class="form-textarea" maxlength="300" placeholder="ここにメッセージや感想を入力してください（最大300文字）" required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn-primary" id="submitPostBtn">掲示板に追加する</button>
-                </form>
-            </div>
-
-            <div class="board-status" id="fullscreenStatusText"></div>
-            <div class="post-list" id="allPostList"></div>
-        </div>
-    </div>
-
-    <p style="text-align: right; padding-right: 20px;">BRICKVAULT-77</p>
-
-    <!-- Supabase JS v2 -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script>
-        // ==========================================
-        // 1. Supabase設定（自分のプロジェクト値に書き換えてください）
-        // ==========================================
-        const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-        const TABLE_NAME = "board_posts";
-
-        const isSupabaseConfigured =
-            SUPABASE_URL &&
-            SUPABASE_ANON_KEY &&
-            !SUPABASE_URL.includes("YOUR_SUPABASE_") &&
-            !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_");
-
-        const supabaseClient = isSupabaseConfigured
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
-
-        // Supabase未設定時のサンプル表示用データ
-        const samplePosts = [
-            {
-                id: "sample-1",
-                author: "ウィーヌ",
-                content: "掲示板を追加しました！感想やひとことを自由に書いてみてください。",
-                created_at: new Date().toISOString()
-            },
-            {
+ 
                 id: "sample-2",
                 author: "テスト投稿",
                 content: "「＋ テキストを追加する」または「もっと見る」を押すと全画面で表示されます。",
