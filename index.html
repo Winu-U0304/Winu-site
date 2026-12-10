@@ -532,36 +532,6 @@
             background: #f3f4f6;
         }
 
-        .preset-avatars {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 8px;
-        }
-
-        .preset-avatar-btn {
-            border: 2px solid #cbd5e1;
-            border-radius: 50%;
-            padding: 2px;
-            background: #ffffff;
-            cursor: pointer;
-            width: 48px;
-            height: 48px;
-            overflow: hidden;
-        }
-
-        .preset-avatar-btn.selected {
-            border-color: #d4a738;
-            box-shadow: 0 0 0 2px rgba(212, 167, 56, 0.3);
-        }
-
-        .preset-avatar-btn img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 50%;
-            display: block;
-        }
 
         .tab-row {
             display: flex;
@@ -798,13 +768,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label>アイコン画像を選択</label>
-                        <div class="preset-avatars" id="presetAvatarsContainer"></div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="myAvatarUrlInput">またはアイコン画像URL / パスを指定</label>
-                        <input type="text" id="myAvatarUrlInput" class="form-input" placeholder="例：winu-u0304_icon.png または https://...">
+                        <label for="myAvatarFileInput">アイコン画像ファイル</label>
+                        <input type="file" id="myAvatarFileInput" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif">
+                        <input type="hidden" id="myAvatarUrlInput">
                     </div>
 
                     <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
@@ -902,13 +868,6 @@
             }
         ];
 
-        const PRESET_AVATARS = [
-            "winu-u0304_icon.png",
-            "0304.png",
-            "Cat.png",
-            "News-Icon.png",
-            "favicon.png"
-        ];
 
         let currentPosts = [];
         let currentSession = null;
@@ -977,7 +936,7 @@
         const myAccountHeadingName = document.getElementById("myAccountHeadingName");
         const myAccountEmailText = document.getElementById("myAccountEmailText");
         const myDisplayNameInput = document.getElementById("myDisplayNameInput");
-        const presetAvatarsContainer = document.getElementById("presetAvatarsContainer");
+        const myAvatarFileInput = document.getElementById("myAvatarFileInput");
         const myAvatarUrlInput = document.getElementById("myAvatarUrlInput");
         const myAccountForm = document.getElementById("myAccountForm");
         const userLogoutBtn = document.getElementById("userLogoutBtn");
@@ -1074,29 +1033,6 @@
             }
         }
 
-        function renderPresetAvatars(selectedUrl) {
-            presetAvatarsContainer.innerHTML = "";
-            PRESET_AVATARS.forEach((url) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "preset-avatar-btn" + (selectedUrl === url ? " selected" : "");
-                btn.title = url;
-
-                const img = document.createElement("img");
-                img.src = url;
-                img.alt = url;
-                img.onerror = () => { img.src = "favicon.png"; };
-
-                btn.appendChild(img);
-                btn.addEventListener("click", () => {
-                    myAvatarUrlInput.value = url;
-                    myAccountPreviewAvatar.src = url;
-                    renderPresetAvatars(url);
-                });
-                presetAvatarsContainer.appendChild(btn);
-            });
-        }
-
         function updateAccountModalUI() {
             if (isLoggedIn()) {
                 accountModalTitle.textContent = "マイアカウント";
@@ -1111,7 +1047,7 @@
                 myDisplayNameInput.value = name;
                 myAvatarUrlInput.value = avatar;
                 myAccountPreviewAvatar.src = avatar;
-                renderPresetAvatars(avatar);
+                myAvatarFileInput.value = "";
             } else {
                 accountModalTitle.textContent = authMode === "signup" ? "新規登録" : "ログイン";
                 authGuestCard.style.display = "block";
@@ -1156,10 +1092,30 @@
             updateAccountModalUI();
         });
 
-        myAvatarUrlInput.addEventListener("input", () => {
-            const val = myAvatarUrlInput.value.trim() || "winu-u0304_icon.png";
-            myAccountPreviewAvatar.src = val;
-            renderPresetAvatars(val);
+        myAvatarFileInput.addEventListener("change", () => {
+            const file = myAvatarFileInput.files?.[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                myAvatarFileInput.value = "";
+                showAccountBanner("error", "画像ファイルを選択してください。");
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                myAvatarFileInput.value = "";
+                showAccountBanner("error", "アイコン画像は2MB以下にしてください。");
+                return;
+            }
+
+            clearAccountBanner();
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || "");
+                myAvatarUrlInput.value = dataUrl;
+                myAccountPreviewAvatar.src = dataUrl;
+            };
+            reader.readAsDataURL(file);
         });
 
         async function loadUserProfile(user) {
