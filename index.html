@@ -316,6 +316,10 @@
             font-size: 13px;
         }
 
+        .post-author.admin-author {
+            color: #dc2626;
+        }
+
         .post-body {
             margin: 0;
             font-size: 14px;
@@ -842,6 +846,7 @@
         const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlwZnNocG1lc3Vnb3BhYnllbWtvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NjI5MzIsImV4cCI6MjExMjQzODkzMn0.jslMGBOjYItBt8gTtvpYuBP6Fm8N52wEkvCIZPnPKc8";
         const TABLE_NAME = "board_posts";
         const PROFILES_TABLE = "user_profiles";
+        const ADMIN_EMAIL = "katei230407@gmail.com";
         const COOLDOWN_SECONDS = 15; // 連投制限（秒）
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -1432,7 +1437,8 @@
 
         // ===== 掲示板＆管理者機能（既存Supabase連携を維持） =====
         function isAdminLoggedIn() {
-            return Boolean(currentSession && currentSession.user);
+            const email = currentSession?.user?.email;
+            return Boolean(email && email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
         }
 
         function updateAdminUI() {
@@ -1463,7 +1469,7 @@
                 meta.className = "post-meta";
 
                 const author = document.createElement("span");
-                author.className = "post-author";
+                author.className = "post-author" + (post.is_admin ? " admin-author" : "");
                 author.textContent = post.author || "匿名";
 
                 const rightBox = document.createElement("div");
@@ -1516,7 +1522,7 @@
             boardStatusText.textContent = "投稿を読み込んでいます...";
             let { data, error } = await supabaseClient
                 .from(TABLE_NAME)
-                .select("id, author, content, image_url, created_at")
+                .select("id, author, content, image_url, is_admin, created_at")
                 .order("created_at", { ascending: false })
                 .limit(100);
 
@@ -1776,11 +1782,16 @@
 
             let { data, error } = await supabaseClient
                 .from(TABLE_NAME)
-                .insert([{ author, content: filtered.content, image_url: imageUrl }])
-                .select("id, author, content, image_url, created_at")
+                .insert([{
+                    author,
+                    content: filtered.content,
+                    image_url: imageUrl,
+                    is_admin: isAdminLoggedIn()
+                }])
+                .select("id, author, content, image_url, is_admin, created_at")
                 .single();
 
-            if (error && imageUrl) {
+            if (error) {
                 ({ data, error } = await supabaseClient
                     .from(TABLE_NAME)
                     .insert([{ author, content: filtered.content }])
