@@ -1,19 +1,20 @@
-<!DOCTYPE HTML> 
+<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta description="私の名前はウィーヌです。過去のゲーム作品や便利機能なども過去のゲーム作品というところに表示しておりますので、ぜひ見てみてください。">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="私の名前はウィーヌです。過去のゲーム作品や便利機能なども過去のゲーム作品というところに表示しておりますので、ぜひ見てみてください。">
     <meta name="google-site-verification" content="vNgRrpb3UvoY39B0QklxDmnc73egTqjaeguz7IusimM" />
     <title>ウィーヌの公式サイト</title>
     <link rel="icon" href="favicon.png">
     <style>
         /* 全体の設定 */
         html {
-            scroll-behavior: smooth; /* メニューを押したときにスルスル移動する設定 */
+            scroll-behavior: smooth;
         }
         body {
             margin: 0;
-            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
             background-color: #f4f4f9;
             color: #333;
         }
@@ -23,7 +24,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
             width: 100%;
+            box-sizing: border-box;
             background-color: #333;
             position: fixed;
             top: 0;
@@ -31,15 +34,38 @@
             box-shadow: 0 2px 5px rgba(0,0,0,0.5);
         }
 
+        .brand-logo {
+            font-size: 36px;
+            color: gold;
+            padding: 10px 20px;
+            font-weight: bold;
+        }
+
+        nav {
+            padding: 10px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        nav a:hover {
+            color: gold;
+        }
+
         /* ヘッダーが固定されている分、コンテンツが隠れないように余白を作る */
         main {
-            padding-top: 80px; 
+            padding-top: 84px;
         }
 
         /* 各ページ（セクション）の設定 */
         section {
-            padding: 80px 20px;
-            min-height: 60vh;
+            padding: 64px 20px;
             max-width: 900px;
             margin: 0 auto;
         }
@@ -49,6 +75,7 @@
             border-bottom: 3px solid gold;
             padding-bottom: 10px;
             display: inline-block;
+            margin-top: 0;
         }
 
         /* プロフィールカードのデザイン */
@@ -61,7 +88,7 @@
             font-size: 18px;
         }
 
-        /* ゲーム作品のグリッド（ドライブ風） */
+        /* ゲーム作品のグリッド */
         .grid-container {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -69,7 +96,6 @@
             padding-top: 20px;
         }
 
-        /* ゲームカードのデザイン（角丸・影付き） */
         .game-card {
             background: white;
             border-radius: 15px;
@@ -82,7 +108,6 @@
             flex-direction: column;
         }
 
-        /* マウスを乗せたときのアニメーション */
         .game-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 15px rgba(0,0,0,0.2);
@@ -92,7 +117,7 @@
             width: 100%;
             height: 160px;
             object-fit: cover;
-            background-color: #ddd; /* 画像がない時の仮の色 */
+            background-color: #ddd;
         }
 
         .game-title {
@@ -102,10 +127,237 @@
             font-size: 18px;
         }
 
-        /* ★新しく追加した：バグ報告ボタンのデザイン */
+        /* ===== 掲示板エリア（通常表示） ===== */
+        .board-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .board-guide {
+            background: #fffbeb;
+            border-left: 4px solid gold;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .board-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border: none;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+            transform: translateY(-1px);
+        }
+
+        .post-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .post-item {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .post-author {
+            font-weight: bold;
+            color: #111827;
+            font-size: 14px;
+        }
+
+        .post-body {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #1f2937;
+        }
+
+        .board-status {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 12px;
+        }
+
+        /* ===== 全画面モード（スマホの設定画面風・左上に戻るボタン） ===== */
+        .board-fullscreen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #f4f4f9;
+            z-index: 3000;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .board-fullscreen.active {
+            display: flex;
+        }
+
+        .fullscreen-topbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f3f4f6;
+            color: #111827;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .fullscreen-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #111827;
+            margin: 0;
+        }
+
+        .fullscreen-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            max-width: 760px;
+            width: 100%;
+            box-sizing: border-box;
+            margin: 0 auto;
+        }
+
+        .modal-form-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .form-textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .message-banner {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .message-banner.error {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .message-banner.success {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        /* バグ報告ボタンのデザイン */
         .contact-button {
             display: inline-block;
-            background-color: #c93a3a; /* フォームのヘッダーに合わせた赤色 */
+            background-color: #c93a3a;
             color: white;
             text-decoration: none;
             padding: 15px 35px;
@@ -126,12 +378,13 @@
 <body>
 
     <header>
-        <div style="font-size: 40px; color: gold; padding: 10px 20px; font-weight: bold;">ウィーヌ</div>
-        <nav style="padding-right: 20px;">
-            <a href="#home" style="color: white; text-decoration: none; margin-left: 20px; font-size: 20px;">ホーム</a>
-            <a href="#profile" style="color: white; text-decoration: none; margin-left: 20px; font-size: 20px;">プロフィール</a>
-            <a href="#games" style="color: white; text-decoration: none; margin-left: 20px; font-size: 20px;">ゲーム作品</a>
-            <a href="#contact" style="color: white; text-decoration: none; margin-left: 20px; font-size: 20px;">バグ報告・連絡</a>
+        <div class="brand-logo">ウィーヌ</div>
+        <nav>
+            <a href="#home">ホーム</a>
+            <a href="#profile">プロフィール</a>
+            <a href="#games">ゲーム作品</a>
+            <a href="#board">掲示板</a>
+            <a href="#contact">バグ報告・連絡</a>
         </nav>
     </header>
 
@@ -153,8 +406,8 @@
             </div>
         </section>
 
-         <section id="games">
-            <h2>Winu-U　ニュース</h2>
+        <section id="games">
+            <h2>Winu-U ニュース</h2>
             <p>アプデ報告、新ゲームなどの最新情報を知ることができます！</p>
             
             <div class="grid-container">
@@ -163,9 +416,9 @@
                     <div class="game-title">Winu-News</div>
                 </a>
             </div>
-         </section>
+        </section>
 
-        <section id="games">
+        <section>
             <h2>🕹️ 過去のゲーム作品</h2>
             <p>今まで作ったゲームです。四角いカードをクリックするとゲーム画面に飛んで遊べます！</p>
             
@@ -221,8 +474,27 @@
                     <img src="MAAIIYA.png" alt="アイコン画像" class="game-image">
                     <div class="game-title">Ball Coliseum</div>
                 </a>
+            </div>
+        </section>
 
+        <!-- ===== 掲示板セクション ===== -->
+        <section id="board">
+            <h2>💬 みんなの掲示板</h2>
+            <div class="board-card">
+                <div class="board-guide">
+                    <strong>誰でもテキストを追加できます！</strong><br>
+                    「＋ テキストを追加する」から感想や一言を投稿でき、「もっと見る」で全投稿を全画面で見られます（クラウド保存対応）。
                 </div>
+
+                <div class="board-actions">
+                    <button type="button" class="btn-primary" id="openAddFullscreenBtn">＋ テキストを追加する</button>
+                    <button type="button" class="btn-secondary" id="openMoreFullscreenBtn">もっと見る</button>
+                </div>
+
+                <div class="board-status" id="boardStatusText">投稿を読み込んでいます...</div>
+
+                <div class="post-list" id="previewPostList"></div>
+            </div>
         </section>
 
         <section id="contact" style="text-align: center;">
@@ -236,6 +508,284 @@
             </a>
         </section>
     </main>
-<p style="text-align: right;">BRICKVAULT-77</p>
+
+    <!-- ===== 全画面表示オーバーレイ（スマホの設定画面風） ===== -->
+    <div class="board-fullscreen" id="boardFullscreen" aria-hidden="true">
+        <div class="fullscreen-topbar">
+            <button type="button" class="back-btn" id="closeFullscreenBtn">← 戻る</button>
+            <h3 class="fullscreen-title" id="fullscreenTitle">掲示板</h3>
+        </div>
+
+        <div class="fullscreen-content">
+            <div class="modal-form-card" id="fullscreenFormCard">
+                <div class="message-banner" id="boardBanner"></div>
+
+                <form id="postForm">
+                    <div class="form-group">
+                        <label for="authorInput">名前（任意・未入力なら「匿名」）</label>
+                        <input type="text" id="authorInput" class="form-input" maxlength="25" placeholder="例：ウィーヌ / 通りすがり">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="messageInput">追加するテキスト</label>
+                        <textarea id="messageInput" class="form-textarea" maxlength="300" placeholder="ここにメッセージや感想を入力してください（最大300文字）" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitPostBtn">掲示板に追加する</button>
+                </form>
+            </div>
+
+            <div class="board-status" id="fullscreenStatusText"></div>
+            <div class="post-list" id="allPostList"></div>
+        </div>
+    </div>
+
+    <p style="text-align: right; padding-right: 20px;">BRICKVAULT-77</p>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ==========================================
+        // 1. Supabase設定（自分のプロジェクト値に書き換えてください）
+        // ==========================================
+        const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+        const TABLE_NAME = "board_posts";
+
+        const isSupabaseConfigured =
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            !SUPABASE_URL.includes("YOUR_SUPABASE_") &&
+            !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_");
+
+        const supabaseClient = isSupabaseConfigured
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        // Supabase未設定時のサンプル表示用データ
+        const samplePosts = [
+            {
+                id: "sample-1",
+                author: "ウィーヌ",
+                content: "掲示板を追加しました！感想やひとことを自由に書いてみてください。",
+                created_at: new Date().toISOString()
+            },
+            {
+                id: "sample-2",
+                author: "テスト投稿",
+                content: "「＋ テキストを追加する」または「もっと見る」を押すと全画面で表示されます。",
+                created_at: new Date(Date.now() - 3600 * 1000).toISOString()
+            }
+        ];
+
+        let currentPosts = [];
+
+        // DOM要素
+        const previewPostList = document.getElementById("previewPostList");
+        const allPostList = document.getElementById("allPostList");
+        const boardStatusText = document.getElementById("boardStatusText");
+        const fullscreenStatusText = document.getElementById("fullscreenStatusText");
+
+        const boardFullscreen = document.getElementById("boardFullscreen");
+        const fullscreenTitle = document.getElementById("fullscreenTitle");
+        const fullscreenFormCard = document.getElementById("fullscreenFormCard");
+        const openAddFullscreenBtn = document.getElementById("openAddFullscreenBtn");
+        const openMoreFullscreenBtn = document.getElementById("openMoreFullscreenBtn");
+        const closeFullscreenBtn = document.getElementById("closeFullscreenBtn");
+
+        const postForm = document.getElementById("postForm");
+        const authorInput = document.getElementById("authorInput");
+        const messageInput = document.getElementById("messageInput");
+        const submitPostBtn = document.getElementById("submitPostBtn");
+        const boardBanner = document.getElementById("boardBanner");
+
+        function showBanner(type, text) {
+            boardBanner.className = "message-banner " + type;
+            boardBanner.textContent = text;
+        }
+
+        function clearBanner() {
+            boardBanner.className = "message-banner";
+            boardBanner.textContent = "";
+        }
+
+        function formatDate(isoString) {
+            if (!isoString) return "";
+            const d = new Date(isoString);
+            if (Number.isNaN(d.getTime())) return "";
+            return d.toLocaleString("ja-JP", {
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        function renderPostItems(container, posts) {
+            container.innerHTML = "";
+            if (!posts || posts.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "post-item";
+                empty.textContent = "まだ投稿はありません。最初のテキストを追加してみましょう！";
+                container.appendChild(empty);
+                return;
+            }
+
+            posts.forEach((post) => {
+                const item = document.createElement("div");
+                item.className = "post-item";
+
+                const meta = document.createElement("div");
+                meta.className = "post-meta";
+
+                const author = document.createElement("span");
+                author.className = "post-author";
+                author.textContent = post.author || "匿名";
+
+                const time = document.createElement("span");
+                time.textContent = formatDate(post.created_at);
+
+                const body = document.createElement("p");
+                body.className = "post-body";
+                body.textContent = post.content || "";
+
+                meta.appendChild(author);
+                meta.appendChild(time);
+                item.appendChild(meta);
+                item.appendChild(body);
+                container.appendChild(item);
+            });
+        }
+
+        function updateViews() {
+            // 通常画面は最新3件をプレビュー表示
+            renderPostItems(previewPostList, currentPosts.slice(0, 3));
+            // 全画面表示は全件表示
+            renderPostItems(allPostList, currentPosts);
+
+            const countText = `現在の投稿数：${currentPosts.length}件`;
+            const modeNote = isSupabaseConfigured
+                ? "（Supabaseクラウド同期中）"
+                : "（サンプル表示中：Supabaseキーを設定するとクラウド保存されます）";
+
+            boardStatusText.textContent = `${countText} ${modeNote}`;
+            fullscreenStatusText.textContent = `${countText} ${modeNote}`;
+        }
+
+        // サイト訪問時に投稿を読み込む
+        async function loadPosts() {
+            if (!isSupabaseConfigured) {
+                currentPosts = [...samplePosts];
+                updateViews();
+                return;
+            }
+
+            boardStatusText.textContent = "Supabaseから投稿を読み込んでいます...";
+            const { data, error } = await supabaseClient
+                .from(TABLE_NAME)
+                .select("id, author, content, created_at")
+                .order("created_at", { ascending: false })
+                .limit(100);
+
+            if (error) {
+                console.error("読み込みエラー:", error);
+                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabaseの設定やテーブルを確認してください。";
+                return;
+            }
+
+            currentPosts = data || [];
+            updateViews();
+        }
+
+        // 全画面モードを開く（mode: "add" | "more"）
+        function openFullscreen(mode) {
+            clearBanner();
+            boardFullscreen.classList.add("active");
+            boardFullscreen.setAttribute("aria-hidden", "false");
+            document.body.style.overflow = "hidden";
+
+            if (mode === "add") {
+                fullscreenTitle.textContent = "テキストを追加";
+                fullscreenFormCard.style.display = "block";
+                setTimeout(() => messageInput.focus(), 50);
+            } else {
+                fullscreenTitle.textContent = "掲示板（すべて見る）";
+                fullscreenFormCard.style.display = "block";
+            }
+        }
+
+        // 全画面モードを閉じる（左上の戻るボタン）
+        function closeFullscreen() {
+            boardFullscreen.classList.remove("active");
+            boardFullscreen.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+            clearBanner();
+        }
+
+        openAddFullscreenBtn.addEventListener("click", () => openFullscreen("add"));
+        openMoreFullscreenBtn.addEventListener("click", () => openFullscreen("more"));
+        closeFullscreenBtn.addEventListener("click", closeFullscreen);
+
+        // 新規テキスト追加
+        postForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            clearBanner();
+
+            const author = authorInput.value.trim() || "匿名";
+            const content = messageInput.value.trim();
+
+            if (!content) {
+                showBanner("error", "テキストを入力してください。");
+                return;
+            }
+
+            submitPostBtn.disabled = true;
+            submitPostBtn.textContent = "追加中...";
+
+            if (!isSupabaseConfigured) {
+                const newPost = {
+                    id: "local-" + Date.now(),
+                    author,
+                    content,
+                    created_at: new Date().toISOString()
+                };
+                currentPosts = [newPost, ...currentPosts];
+                updateViews();
+                messageInput.value = "";
+                showBanner("success", "追加しました！（※Supabase未設定のため、現在は画面上のみに追加されています）");
+                submitPostBtn.disabled = false;
+                submitPostBtn.textContent = "掲示板に追加する";
+                return;
+            }
+
+            const { data, error } = await supabaseClient
+                .from(TABLE_NAME)
+                .insert([{ author, content }])
+                .select("id, author, content, created_at")
+                .single();
+
+            submitPostBtn.disabled = false;
+            submitPostBtn.textContent = "掲示板に追加する";
+
+            if (error) {
+                console.error("追加エラー:", error);
+                showBanner("error", "追加に失敗しました。時間をおいて再度お試しください。");
+                return;
+            }
+
+            if (data) {
+                currentPosts = [data, ...currentPosts];
+            } else {
+                await loadPosts();
+            }
+
+            updateViews();
+            messageInput.value = "";
+            showBanner("success", "掲示板にテキストを追加しました！");
+        });
+
+        // 初期読み込み
+        loadPosts();
+    </script>
 </body>
 </html>
