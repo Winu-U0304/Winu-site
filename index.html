@@ -132,7 +132,7 @@
             font-size: 16px;
         }
 
-        /* ===== 掲示板エリア（シンプル・大人っぽめ） ===== */
+        /* ===== 掲示板エリア ===== */
         .board-card {
             background: #ffffff;
             border-radius: 12px;
@@ -551,32 +551,10 @@
         // 1. Supabase設定（Winu-site プロジェクト）
         // ==========================================
         const SUPABASE_URL = "https://ipfshpmesugopabyemko.supabase.co";
-        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+        const SUPABASE_ANON_KEY = "sb_publishable_1r7MXVyC-HWRyWhA1sZSxw_R20xoe1S";
         const TABLE_NAME = "board_posts";
 
-        const isSupabaseConfigured =
-            SUPABASE_URL &&
-            SUPABASE_ANON_KEY &&
-            !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
-
-        const supabaseClient = isSupabaseConfigured
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
-
-        const samplePosts = [
-            {
-                id: "sample-1",
-                author: "ウィーヌ",
-                content: "掲示板を追加しました。感想やメッセージを入力できます。",
-                created_at: new Date().toISOString()
-            },
-            {
-                id: "sample-2",
-                author: "匿名",
-                content: "「テキストを追加する」または「もっと見る」から全画面表示に切り替えられます。",
-                created_at: new Date(Date.now() - 3600 * 1000).toISOString()
-            }
-        ];
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         let currentPosts = [];
 
@@ -661,21 +639,11 @@
             renderPostItems(allPostList, currentPosts);
 
             const countText = `投稿数：${currentPosts.length}件`;
-            const modeNote = isSupabaseConfigured
-                ? "（Supabase同期中）"
-                : "（プレビュー表示：anonキー設定後にクラウド保存が有効になります）";
-
-            boardStatusText.textContent = `${countText} ${modeNote}`;
-            fullscreenStatusText.textContent = `${countText} ${modeNote}`;
+            boardStatusText.textContent = countText;
+            fullscreenStatusText.textContent = countText;
         }
 
         async function loadPosts() {
-            if (!isSupabaseConfigured) {
-                currentPosts = [...samplePosts];
-                updateViews();
-                return;
-            }
-
             boardStatusText.textContent = "投稿を読み込んでいます...";
             const { data, error } = await supabaseClient
                 .from(TABLE_NAME)
@@ -685,7 +653,7 @@
 
             if (error) {
                 console.error("読み込みエラー:", error);
-                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabaseの設定を確認してください。";
+                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabase側のテーブル・RLS設定を確認してください。";
                 return;
             }
 
@@ -735,22 +703,6 @@
             submitPostBtn.disabled = true;
             submitPostBtn.textContent = "追加中...";
 
-            if (!isSupabaseConfigured) {
-                const newPost = {
-                    id: "local-" + Date.now(),
-                    author,
-                    content,
-                    created_at: new Date().toISOString()
-                };
-                currentPosts = [newPost, ...currentPosts];
-                updateViews();
-                messageInput.value = "";
-                showBanner("success", "追加しました（anonキー未設定のため画面上のみ反映）。");
-                submitPostBtn.disabled = false;
-                submitPostBtn.textContent = "追加する";
-                return;
-            }
-
             const { data, error } = await supabaseClient
                 .from(TABLE_NAME)
                 .insert([{ author, content }])
@@ -762,7 +714,7 @@
 
             if (error) {
                 console.error("追加エラー:", error);
-                showBanner("error", "追加に失敗しました。時間をおいて再度お試しください。");
+                showBanner("error", "追加に失敗しました。Supabase側のテーブル・RLS設定を確認してください。");
                 return;
             }
 
