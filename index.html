@@ -1316,7 +1316,7 @@
             showAccountBanner("success", "ログアウトしました。");
         });
 
-        // ===== ゲーム作品表示（通常5個まで / ログインで全件 / 10個以上で「その他も見る」） =====
+        // ===== ゲーム作品表示（通常5個まで / ログインで全件 / すべて見るはログイン必須） =====
         function createGameCardElement(game) {
             const a = document.createElement("a");
             a.href = game.url;
@@ -1338,6 +1338,11 @@
         }
 
         function openGamesFullscreen() {
+            if (!isLoggedIn()) {
+                openAccountModal("login");
+                showAccountBanner("error", "すべて見るにはログインが必要です。");
+                return;
+            }
             allGamesGridContainer.innerHTML = "";
             PAST_GAMES.forEach((game) => {
                 allGamesGridContainer.appendChild(createGameCardElement(game));
@@ -1365,29 +1370,29 @@
                 gamesGridContainer.appendChild(createGameCardElement(game));
             });
 
-            if (!isLoggedIn() && PAST_GAMES.length > 5) {
-                const loginForAllBtn = document.createElement("button");
-                loginForAllBtn.type = "button";
-                loginForAllBtn.className = "btn-dark";
-                loginForAllBtn.textContent = "ログインしてすべて見る";
-                loginForAllBtn.addEventListener("click", () => openAccountModal("login"));
-                gamesActionsBar.appendChild(loginForAllBtn);
-            }
-
-            if (PAST_GAMES.length >= 10) {
-                const moreGamesBtn = document.createElement("button");
-                moreGamesBtn.type = "button";
-                moreGamesBtn.className = "btn-outline";
-                moreGamesBtn.textContent = "その他も見る（全画面）";
-                moreGamesBtn.addEventListener("click", openGamesFullscreen);
-                gamesActionsBar.appendChild(moreGamesBtn);
+            if (!isLoggedIn()) {
+                if (PAST_GAMES.length > 5) {
+                    const loginForAllBtn = document.createElement("button");
+                    loginForAllBtn.type = "button";
+                    loginForAllBtn.className = "btn-dark";
+                    loginForAllBtn.textContent = "ログインしてすべて見る";
+                    loginForAllBtn.addEventListener("click", () => openAccountModal("login"));
+                    gamesActionsBar.appendChild(loginForAllBtn);
+                }
+            } else {
+                const allViewBtn = document.createElement("button");
+                allViewBtn.type = "button";
+                allViewBtn.className = "btn-outline";
+                allViewBtn.textContent = PAST_GAMES.length >= 10 ? "その他も見る（全画面）" : "すべて見る（全画面）";
+                allViewBtn.addEventListener("click", openGamesFullscreen);
+                gamesActionsBar.appendChild(allViewBtn);
             }
 
             const note = document.createElement("span");
             note.className = "games-note";
             note.textContent = isLoggedIn()
                 ? `ログイン中：全 ${PAST_GAMES.length} 作品を表示中`
-                : `未ログイン時は ${visibleGames.length} / ${PAST_GAMES.length} 作品を表示中`;
+                : `未ログイン時は ${visibleGames.length} / ${PAST_GAMES.length} 作品を表示中（全件表示はログイン必須）`;
             gamesActionsBar.appendChild(note);
         }
 
