@@ -325,6 +325,42 @@
             color: #1f2937;
         }
 
+        .post-image {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            max-height: 420px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            margin-top: 10px;
+            background: #f8fafc;
+        }
+
+        .oauth-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0 14px;
+        }
+
+        .oauth-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #6b7280;
+            font-size: 12px;
+            margin: 14px 0 8px;
+        }
+
+        .oauth-divider::before,
+        .oauth-divider::after {
+            content: "";
+            height: 1px;
+            background: #e5e7eb;
+            flex: 1;
+        }
+
         .board-status {
             font-size: 13px;
             color: #6b7280;
@@ -669,6 +705,11 @@
                         <textarea id="messageInput" class="form-textarea" maxlength="300" placeholder="テキストを入力してください（最大300文字）" required></textarea>
                     </div>
 
+                    <div class="form-group">
+                        <label for="postImageInput">画像を追加（任意・最大5MB）</label>
+                        <input type="file" id="postImageInput" class="form-input" accept="image/png,image/jpeg,image/webp,image/gif">
+                    </div>
+
                     <button type="submit" class="btn-dark" id="submitPostBtn">追加する</button>
                 </form>
             </div>
@@ -749,6 +790,12 @@
                     </div>
                     <button type="submit" class="btn-dark" id="submitUserAuthBtn">ログインする</button>
                 </form>
+
+                <div class="oauth-divider">または</div>
+                <div class="oauth-row">
+                    <button type="button" class="btn-outline" id="googleLoginBtn">Googleでログイン</button>
+                    <button type="button" class="btn-outline" id="githubLoginBtn">GitHubでログイン</button>
+                </div>
             </div>
 
             <!-- ログイン時：マイアカウント画面 -->
@@ -758,6 +805,7 @@
                     <div>
                         <div style="font-size:18px; font-weight:700; color:#111827;" id="myAccountHeadingName">ユーザー</div>
                         <div style="font-size:13px; color:#6b7280;" id="myAccountEmailText"></div>
+                        <div style="font-size:12px; color:#6b7280;" id="myAccountBanStatus"></div>
                     </div>
                 </div>
 
@@ -873,7 +921,9 @@
         let currentSession = null;
         let currentUserProfile = {
             display_name: "",
-            avatar_url: "winu-u0304_icon.png"
+            avatar_url: "winu-u0304_icon.png",
+            ng_count: 0,
+            is_banned: false
         };
         let authMode = "login"; // "login" or "signup"
 
@@ -893,6 +943,7 @@
         const authorInput = document.getElementById("authorInput");
         const authorLabel = document.getElementById("authorLabel");
         const messageInput = document.getElementById("messageInput");
+        const postImageInput = document.getElementById("postImageInput");
         const submitPostBtn = document.getElementById("submitPostBtn");
         const boardBanner = document.getElementById("boardBanner");
 
@@ -931,10 +982,13 @@
         const authEmailInput = document.getElementById("authEmailInput");
         const authPasswordInput = document.getElementById("authPasswordInput");
         const submitUserAuthBtn = document.getElementById("submitUserAuthBtn");
+        const googleLoginBtn = document.getElementById("googleLoginBtn");
+        const githubLoginBtn = document.getElementById("githubLoginBtn");
 
         const myAccountPreviewAvatar = document.getElementById("myAccountPreviewAvatar");
         const myAccountHeadingName = document.getElementById("myAccountHeadingName");
         const myAccountEmailText = document.getElementById("myAccountEmailText");
+        const myAccountBanStatus = document.getElementById("myAccountBanStatus");
         const myDisplayNameInput = document.getElementById("myDisplayNameInput");
         const myAvatarFileInput = document.getElementById("myAvatarFileInput");
         const myAvatarUrlInput = document.getElementById("myAvatarUrlInput");
@@ -1044,6 +1098,9 @@
 
                 myAccountHeadingName.textContent = name;
                 myAccountEmailText.textContent = currentSession.user.email || "";
+                myAccountBanStatus.textContent = currentUserProfile.is_banned
+                    ? "投稿停止中（NG回数：50/50）"
+                    : `NG回数：${Number(currentUserProfile.ng_count || 0)}/50`;
                 myDisplayNameInput.value = name;
                 myAvatarUrlInput.value = avatar;
                 myAccountPreviewAvatar.src = avatar;
@@ -1120,7 +1177,7 @@
 
         async function loadUserProfile(user) {
             if (!user) {
-                currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png" };
+                currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png", ng_count: 0, is_banned: false };
                 return;
             }
 
@@ -1132,21 +1189,26 @@
                 user.user_metadata?.avatar_url ||
                 "winu-u0304_icon.png";
 
+            const localNgState = getLocalNgState(user.id);
             currentUserProfile = {
                 display_name: fallbackName,
-                avatar_url: fallbackAvatar
+                avatar_url: fallbackAvatar,
+                ng_count: localNgState.ng_count,
+                is_banned: localNgState.is_banned
             };
 
             const { data, error } = await supabaseClient
                 .from(PROFILES_TABLE)
-                .select("display_name, avatar_url")
+                .select("display_name, avatar_url, ng_count, is_banned")
                 .eq("id", user.id)
                 .maybeSingle();
 
             if (!error && data) {
                 currentUserProfile = {
                     display_name: data.display_name || fallbackName,
-                    avatar_url: data.avatar_url || fallbackAvatar
+                    avatar_url: data.avatar_url || fallbackAvatar,
+                    ng_count: Number(data.ng_count || 0),
+                    is_banned: Boolean(data.is_banned)
                 };
             }
         }
@@ -1173,7 +1235,9 @@
 
             currentUserProfile = {
                 display_name: cleanName,
-                avatar_url: cleanAvatar
+                avatar_url: cleanAvatar,
+                ng_count: Number(currentUserProfile.ng_count || 0),
+                is_banned: Boolean(currentUserProfile.is_banned)
             };
 
             renderHeaderAuthUI();
@@ -1246,6 +1310,20 @@
             }
         });
 
+        async function signInWithOAuth(provider) {
+            clearAccountBanner();
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+                provider,
+                options: { redirectTo: window.location.href }
+            });
+            if (error) {
+                showAccountBanner("error", `${provider === "google" ? "Google" : "GitHub"}ログインに失敗しました：${error.message}`);
+            }
+        }
+
+        googleLoginBtn.addEventListener("click", () => signInWithOAuth("google"));
+        githubLoginBtn.addEventListener("click", () => signInWithOAuth("github"));
+
         myAccountForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (!isLoggedIn()) return;
@@ -1262,7 +1340,7 @@
         userLogoutBtn.addEventListener("click", async () => {
             await supabaseClient.auth.signOut();
             currentSession = null;
-            currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png" };
+            currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png", ng_count: 0, is_banned: false };
             renderHeaderAuthUI();
             updateGamesSection();
             syncBoardAuthorWithAccount();
@@ -1412,6 +1490,15 @@
                 meta.appendChild(rightBox);
                 item.appendChild(meta);
                 item.appendChild(body);
+
+                if (post.image_url) {
+                    const image = document.createElement("img");
+                    image.className = "post-image";
+                    image.src = post.image_url;
+                    image.alt = "投稿画像";
+                    image.loading = "lazy";
+                    item.appendChild(image);
+                }
                 container.appendChild(item);
             });
         }
@@ -1427,11 +1514,19 @@
 
         async function loadPosts() {
             boardStatusText.textContent = "投稿を読み込んでいます...";
-            const { data, error } = await supabaseClient
+            let { data, error } = await supabaseClient
                 .from(TABLE_NAME)
-                .select("id, author, content, created_at")
+                .select("id, author, content, image_url, created_at")
                 .order("created_at", { ascending: false })
                 .limit(100);
+
+            if (error) {
+                ({ data, error } = await supabaseClient
+                    .from(TABLE_NAME)
+                    .select("id, author, content, created_at")
+                    .order("created_at", { ascending: false })
+                    .limit(100));
+            }
 
             if (error) {
                 console.error("読み込みエラー:", error);
@@ -1533,7 +1628,7 @@
         adminLogoutBtn.addEventListener("click", async () => {
             await supabaseClient.auth.signOut();
             currentSession = null;
-            currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png" };
+            currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png", ng_count: 0, is_banned: false };
             renderHeaderAuthUI();
             updateGamesSection();
             syncBoardAuthorWithAccount();
@@ -1550,6 +1645,96 @@
             return Math.max(0, COOLDOWN_SECONDS - elapsedSec);
         }
 
+        const MILD_WORD_REPLACEMENTS = {
+            "くそ": "めっちゃ"
+        };
+        const SEVERE_WORDS = ["うんこ", "しね", "死ね", "殺す"];
+
+        function applyContentFilter(sourceText) {
+            let content = String(sourceText || "");
+
+            Object.entries(MILD_WORD_REPLACEMENTS).forEach(([word, replacement]) => {
+                content = content.split(word).join(replacement);
+            });
+
+            let severeDetected = false;
+            SEVERE_WORDS.forEach((word) => {
+                if (!content.includes(word)) return;
+                severeDetected = true;
+                const hidden = Array.from(word).map(() => "＊").join("");
+                content = content.split(word).join(hidden);
+            });
+
+            return { content, severeDetected };
+        }
+
+        function getLocalNgState(userId) {
+            const state = JSON.parse(localStorage.getItem(`winu_ng_${userId}`) || "{\"ng_count\":0,\"is_banned\":false}");
+            return {
+                ng_count: Number(state.ng_count || 0),
+                is_banned: Boolean(state.is_banned)
+            };
+        }
+
+        async function registerSeverePost(user) {
+            if (!user) return;
+
+            const base = getLocalNgState(user.id);
+            const profileCount = Number(currentUserProfile.ng_count || base.ng_count || 0);
+            const ngCount = Math.min(50, profileCount + 1);
+            const isBanned = ngCount >= 50;
+
+            currentUserProfile.ng_count = ngCount;
+            currentUserProfile.is_banned = isBanned;
+            localStorage.setItem(`winu_ng_${user.id}`, JSON.stringify({ ng_count: ngCount, is_banned: isBanned }));
+
+            await supabaseClient
+                .from(PROFILES_TABLE)
+                .upsert({
+                    id: user.id,
+                    display_name: getActiveDisplayName(),
+                    avatar_url: currentUserProfile.avatar_url || "winu-u0304_icon.png",
+                    ng_count: ngCount,
+                    is_banned: isBanned,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "id" });
+
+            updateAccountModalUI();
+        }
+
+        function resizePostImage(file) {
+            return new Promise((resolve, reject) => {
+                if (!file.type.startsWith("image/")) {
+                    reject(new Error("画像ファイルを選択してください。"));
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    reject(new Error("画像は5MB以下にしてください。"));
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error("画像の読み込みに失敗しました。"));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error("画像を処理できませんでした。"));
+                    img.onload = () => {
+                        const scale = Math.min(1, 600 / Math.max(img.naturalWidth, img.naturalHeight));
+                        const width = Math.round(img.naturalWidth * scale);
+                        const height = Math.round(img.naturalHeight * scale);
+                        const canvas = document.createElement("canvas");
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL("image/jpeg", 0.72));
+                    };
+                    img.src = String(reader.result || "");
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
         postForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             clearBanner();
@@ -1563,29 +1748,57 @@
             const author = isLoggedIn()
                 ? (getActiveDisplayName() || authorInput.value.trim() || "匿名")
                 : (authorInput.value.trim() || "匿名");
-            const content = messageInput.value.trim();
 
-            if (!content) {
+            if (isLoggedIn() && (currentUserProfile.is_banned || Number(currentUserProfile.ng_count || 0) >= 50)) {
+                showBanner("error", "NG回数が50に達したため、このアカウントは投稿できません。");
+                return;
+            }
+
+            const rawContent = messageInput.value.trim();
+            if (!rawContent) {
                 showBanner("error", "テキストを入力してください。");
                 return;
+            }
+
+            const filtered = applyContentFilter(rawContent);
+            let imageUrl = null;
+            if (postImageInput.files?.[0]) {
+                try {
+                    imageUrl = await resizePostImage(postImageInput.files[0]);
+                } catch (imageError) {
+                    showBanner("error", imageError.message);
+                    return;
+                }
             }
 
             submitPostBtn.disabled = true;
             submitPostBtn.textContent = "追加中...";
 
-            const { data, error } = await supabaseClient
+            let { data, error } = await supabaseClient
                 .from(TABLE_NAME)
-                .insert([{ author, content }])
-                .select("id, author, content, created_at")
+                .insert([{ author, content: filtered.content, image_url: imageUrl }])
+                .select("id, author, content, image_url, created_at")
                 .single();
+
+            if (error && imageUrl) {
+                ({ data, error } = await supabaseClient
+                    .from(TABLE_NAME)
+                    .insert([{ author, content: filtered.content }])
+                    .select("id, author, content, created_at")
+                    .single());
+            }
 
             submitPostBtn.disabled = false;
             submitPostBtn.textContent = "追加する";
 
             if (error) {
                 console.error("追加エラー:", error);
-                showBanner("error", "追加に失敗しました。時間をおいて再度お試しください。");
+                showBanner("error", "追加に失敗しました。Supabaseのboard_postsテーブルにimage_url列が必要です。");
                 return;
+            }
+
+            if (filtered.severeDetected && isLoggedIn()) {
+                await registerSeverePost(currentSession.user);
             }
 
             localStorage.setItem("winu_board_last_post", String(Date.now()));
@@ -1598,6 +1811,7 @@
 
             updateViews();
             messageInput.value = "";
+            postImageInput.value = "";
             syncBoardAuthorWithAccount();
             showBanner("success", "掲示板に追加しました。");
         });
@@ -1621,7 +1835,7 @@
             if (session && session.user) {
                 await loadUserProfile(session.user);
             } else {
-                currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png" };
+                currentUserProfile = { display_name: "", avatar_url: "winu-u0304_icon.png", ng_count: 0, is_banned: false };
             }
             renderHeaderAuthUI();
             updateGamesSection();
