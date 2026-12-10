@@ -16,7 +16,7 @@
             margin: 0;
             font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
             background-color: #f4f4f9;
-            color: #333;
+            color: #222;
         }
 
         /* ヘッダーの設定（画面の上に固定） */
@@ -27,35 +27,37 @@
             flex-wrap: wrap;
             width: 100%;
             box-sizing: border-box;
-            background-color: #333;
+            background-color: #22252a;
             position: fixed;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
         }
 
         .brand-logo {
-            font-size: 36px;
-            color: gold;
+            font-size: 32px;
+            color: #e5b84b;
             padding: 10px 20px;
             font-weight: bold;
+            letter-spacing: 0.04em;
         }
 
         nav {
             padding: 10px 20px;
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: 20px;
         }
 
         nav a {
-            color: white;
+            color: #e5e7eb;
             text-decoration: none;
-            font-size: 18px;
+            font-size: 16px;
+            transition: color 0.15s;
         }
 
         nav a:hover {
-            color: gold;
+            color: #e5b84b;
         }
 
         /* ヘッダーが固定されている分、コンテンツが隠れないように余白を作る */
@@ -71,131 +73,134 @@
         }
 
         h2 {
-            color: #333;
-            border-bottom: 3px solid gold;
-            padding-bottom: 10px;
+            color: #22252a;
+            border-bottom: 2px solid #d4a738;
+            padding-bottom: 8px;
             display: inline-block;
             margin-top: 0;
+            font-size: 22px;
         }
 
         /* プロフィールカードのデザイン */
         .profile-card {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             line-height: 1.8;
-            font-size: 18px;
+            font-size: 16px;
         }
 
         /* ゲーム作品のグリッド */
         .grid-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
             gap: 20px;
-            padding-top: 20px;
+            padding-top: 16px;
         }
 
         .game-card {
-            background: white;
-            border-radius: 15px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
             overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
             text-decoration: none;
-            color: #333;
+            color: #222;
             transition: transform 0.2s, box-shadow 0.2s;
             display: flex;
             flex-direction: column;
         }
 
         .game-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            transform: translateY(-4px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
         }
 
         .game-image {
             width: 100%;
-            height: 160px;
+            height: 155px;
             object-fit: cover;
-            background-color: #ddd;
+            background-color: #e5e7eb;
         }
 
         .game-title {
-            padding: 15px;
+            padding: 14px;
             text-align: center;
             font-weight: bold;
-            font-size: 18px;
+            font-size: 16px;
         }
 
-        /* ===== 掲示板エリア（通常表示） ===== */
+        /* ===== 掲示板エリア（シンプル・大人っぽめ） ===== */
         .board-card {
             background: #ffffff;
-            border-radius: 15px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
             padding: 24px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
         }
 
         .board-guide {
-            background: #fffbeb;
-            border-left: 4px solid gold;
+            background: #f8f9fa;
+            border-left: 3px solid #374151;
             padding: 12px 16px;
-            border-radius: 8px;
+            border-radius: 6px;
             margin-bottom: 18px;
-            font-size: 15px;
-            line-height: 1.6;
+            font-size: 14px;
+            line-height: 1.65;
+            color: #374151;
         }
 
         .board-actions {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 20px;
+            gap: 10px;
+            margin-bottom: 18px;
         }
 
-        .btn-primary {
-            background-color: #2563eb;
-            color: #fff;
+        .btn-dark {
+            background-color: #22252a;
+            color: #ffffff;
             border: none;
-            padding: 12px 20px;
-            font-size: 15px;
-            font-weight: bold;
-            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.2s, transform 0.15s;
+            transition: background-color 0.15s;
         }
 
-        .btn-primary:hover {
-            background-color: #1d4ed8;
-            transform: translateY(-1px);
+        .btn-dark:hover {
+            background-color: #374151;
         }
 
-        .btn-secondary {
-            background-color: #e5e7eb;
-            color: #1f2937;
-            border: none;
-            padding: 12px 20px;
-            font-size: 15px;
-            font-weight: bold;
-            border-radius: 10px;
+        .btn-outline {
+            background-color: #ffffff;
+            color: #22252a;
+            border: 1px solid #cbd5e1;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
             cursor: pointer;
-            transition: background-color 0.2s, transform 0.15s;
+            transition: background-color 0.15s;
         }
 
-        .btn-secondary:hover {
-            background-color: #d1d5db;
-            transform: translateY(-1px);
+        .btn-outline:hover {
+            background-color: #f1f5f9;
         }
 
         .post-list {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .post-item {
-            background: #f9fafb;
+            background: #fafafa;
             border: 1px solid #e5e7eb;
-            border-radius: 12px;
+            border-radius: 10px;
             padding: 14px 16px;
         }
 
@@ -204,28 +209,28 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            font-size: 13px;
+            font-size: 12px;
             color: #6b7280;
             margin-bottom: 6px;
         }
 
         .post-author {
-            font-weight: bold;
+            font-weight: 600;
             color: #111827;
-            font-size: 14px;
+            font-size: 13px;
         }
 
         .post-body {
             margin: 0;
-            font-size: 15px;
-            line-height: 1.6;
+            font-size: 14px;
+            line-height: 1.65;
             white-space: pre-wrap;
             word-break: break-word;
             color: #1f2937;
         }
 
         .board-status {
-            font-size: 14px;
+            font-size: 13px;
             color: #6b7280;
             margin-bottom: 12px;
         }
@@ -254,7 +259,6 @@
             padding: 12px 16px;
             background: #ffffff;
             border-bottom: 1px solid #e5e7eb;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
             position: sticky;
             top: 0;
             z-index: 10;
@@ -267,10 +271,10 @@
             background: #f3f4f6;
             color: #111827;
             border: 1px solid #d1d5db;
-            border-radius: 999px;
-            padding: 8px 16px;
-            font-size: 15px;
-            font-weight: bold;
+            border-radius: 8px;
+            padding: 7px 14px;
+            font-size: 14px;
+            font-weight: 600;
             cursor: pointer;
         }
 
@@ -279,8 +283,8 @@
         }
 
         .fullscreen-title {
-            font-size: 18px;
-            font-weight: bold;
+            font-size: 16px;
+            font-weight: 600;
             color: #111827;
             margin: 0;
         }
@@ -297,9 +301,10 @@
 
         .modal-form-card {
             background: #ffffff;
-            border-radius: 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
             padding: 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
             margin-bottom: 20px;
         }
 
@@ -309,8 +314,8 @@
 
         .form-group label {
             display: block;
-            font-size: 14px;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 600;
             margin-bottom: 6px;
             color: #374151;
         }
@@ -320,58 +325,56 @@
             width: 100%;
             box-sizing: border-box;
             border: 1px solid #cbd5e1;
-            border-radius: 10px;
+            border-radius: 8px;
             padding: 10px 12px;
-            font-size: 15px;
+            font-size: 14px;
             font-family: inherit;
-            background: #fff;
+            background: #ffffff;
         }
 
         .form-textarea {
-            min-height: 110px;
+            min-height: 100px;
             resize: vertical;
         }
 
         .message-banner {
             padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 14px;
+            border-radius: 8px;
+            font-size: 13px;
             margin-bottom: 12px;
             display: none;
         }
 
         .message-banner.error {
             display: block;
-            background: #fee2e2;
+            background: #fef2f2;
             color: #991b1b;
-            border: 1px solid #fca5a5;
+            border: 1px solid #fecaca;
         }
 
         .message-banner.success {
             display: block;
-            background: #dcfce7;
+            background: #f0fdf4;
             color: #166534;
-            border: 1px solid #86efac;
+            border: 1px solid #bbf7d0;
         }
 
         /* バグ報告ボタンのデザイン */
         .contact-button {
             display: inline-block;
-            background-color: #c93a3a;
-            color: white;
+            background-color: #b93838;
+            color: #ffffff;
             text-decoration: none;
-            padding: 15px 35px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: background-color 0.2s, transform 0.2s;
-            margin-top: 15px;
+            padding: 13px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+            margin-top: 12px;
         }
 
         .contact-button:hover {
-            background-color: #b23232;
-            transform: translateY(-2px);
+            background-color: #9e2d2d;
         }
     </style>
 </head>
@@ -390,10 +393,10 @@
 
     <main>
         <section id="home" style="text-align: center;">
-            <h1 style="font-size: 40px; margin-top: 50px;">ようこそ！ウィーヌの公式サイトへ</h1>
-            <p style="font-size: 20px;">
-                ここでは、私のプロフィールや過去に作ったゲーム作品を公開しています。<br>
-                上のメニューをクリックすると、それぞれの場所に移動します。
+            <h1 style="font-size: 36px; margin-top: 32px;">ウィーヌの公式サイト</h1>
+            <p style="font-size: 17px; line-height: 1.75; color: #374151;">
+                プロフィールや制作したゲーム作品、掲示板を公開しています。<br>
+                上のメニューから各セクションへ移動できます。
             </p>
         </section>
 
@@ -402,13 +405,13 @@
             <div class="profile-card">
                 <p><strong>名前：</strong> ウィーヌ</p>
                 <p><strong>趣味・特技：</strong> ゲーム制作など</p>
-                <p><strong>ひとこと：</strong> これから面白いゲームをどんどん作ってここに追加していきます！楽しみにしていてください！</p>
+                <p><strong>ひとこと：</strong> 制作したゲームやツールを順次公開していきます。</p>
             </div>
         </section>
 
         <section id="games">
             <h2>Winu-U ニュース</h2>
-            <p>アプデ報告、新ゲームなどの最新情報を知ることができます！</p>
+            <p>アップデート情報や新作の公開情報を確認できます。</p>
             
             <div class="grid-container">
                 <a href="https://winu-u0304.github.io/Winu-News/" target="_blank" class="game-card">
@@ -419,8 +422,8 @@
         </section>
 
         <section>
-            <h2>🕹️ 過去のゲーム作品</h2>
-            <p>今まで作ったゲームです。四角いカードをクリックするとゲーム画面に飛んで遊べます！</p>
+            <h2>過去のゲーム作品</h2>
+            <p>これまでに制作した作品です。カードをクリックするとページが開きます。</p>
             
             <div class="grid-container">
                 <a href="https://winu-u0304.github.io/WinuGame/WinuGame.html" target="_blank" class="game-card">
@@ -479,16 +482,15 @@
 
         <!-- ===== 掲示板セクション ===== -->
         <section id="board">
-            <h2>💬 みんなの掲示板</h2>
+            <h2>掲示板</h2>
             <div class="board-card">
                 <div class="board-guide">
-                    <strong>誰でもテキストを追加できます！</strong><br>
-                    「＋ テキストを追加する」から感想や一言を投稿でき、「もっと見る」で全投稿を全画面で見られます（クラウド保存対応）。
+                    テキストの投稿が可能です。「テキストを追加する」からメッセージを追加でき、「もっと見る」で全件を全画面で閲覧できます。
                 </div>
 
                 <div class="board-actions">
-                    <button type="button" class="btn-primary" id="openAddFullscreenBtn">＋ テキストを追加する</button>
-                    <button type="button" class="btn-secondary" id="openMoreFullscreenBtn">もっと見る</button>
+                    <button type="button" class="btn-dark" id="openAddFullscreenBtn">テキストを追加する</button>
+                    <button type="button" class="btn-outline" id="openMoreFullscreenBtn">もっと見る</button>
                 </div>
 
                 <div class="board-status" id="boardStatusText">投稿を読み込んでいます...</div>
@@ -498,10 +500,10 @@
         </section>
 
         <section id="contact" style="text-align: center;">
-            <h2>💬 バグ報告・メッセージ</h2>
-            <p style="font-size: 18px; line-height: 1.6; margin-top: 20px;">
-                ゲームで見つけたバグや、感想・メッセージなどがあれば、<br>
-                下記の専用フォームからお気軽に教えてください！
+            <h2>バグ報告・連絡</h2>
+            <p style="font-size: 16px; line-height: 1.7; margin-top: 16px; color: #374151;">
+                不具合の報告やご意見・メッセージなどは、<br>
+                専用フォームから送信してください。
             </p>
             <a href="https://winu-u0304.github.io/Q-and-F-Maker/?mode=answer&id=2f2c5ebf-443d-45ff-8867-b78abfbe5eda" target="_blank" class="contact-button">
                 フォームを開いて送信する
@@ -509,18 +511,75 @@
         </section>
     </main>
 
-    <!-- ===== 全画面表示オーバーレイ（スマホの設定画面風） ===== -->
- 
+    <!-- ===== 全画面表示オーバーレイ（スマホの設定画面風・左上に戻るボタン） ===== -->
+    <div class="board-fullscreen" id="boardFullscreen" aria-hidden="true">
+        <div class="fullscreen-topbar">
+            <button type="button" class="back-btn" id="closeFullscreenBtn">← 戻る</button>
+            <h3 class="fullscreen-title" id="fullscreenTitle">掲示板</h3>
+        </div>
+
+        <div class="fullscreen-content">
+            <div class="modal-form-card" id="fullscreenFormCard">
+                <div class="message-banner" id="boardBanner"></div>
+
+                <form id="postForm">
+                    <div class="form-group">
+                        <label for="authorInput">名前（任意・未入力の場合は「匿名」）</label>
+                        <input type="text" id="authorInput" class="form-input" maxlength="25" placeholder="例：ウィーヌ">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="messageInput">追加するテキスト</label>
+                        <textarea id="messageInput" class="form-textarea" maxlength="300" placeholder="テキストを入力してください（最大300文字）" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-dark" id="submitPostBtn">追加する</button>
+                </form>
+            </div>
+
+            <div class="board-status" id="fullscreenStatusText"></div>
+            <div class="post-list" id="allPostList"></div>
+        </div>
+    </div>
+
+    <p style="text-align: right; padding-right: 20px; color: #6b7280; font-size: 13px;">BRICKVAULT-77</p>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // ==========================================
+        // 1. Supabase設定（Winu-site プロジェクト）
+        // ==========================================
+        const SUPABASE_URL = "https://ipfshpmesugopabyemko.supabase.co";
+        const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+        const TABLE_NAME = "board_posts";
+
+        const isSupabaseConfigured =
+            SUPABASE_URL &&
+            SUPABASE_ANON_KEY &&
+            !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+
+        const supabaseClient = isSupabaseConfigured
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        const samplePosts = [
+            {
+                id: "sample-1",
+                author: "ウィーヌ",
+                content: "掲示板を追加しました。感想やメッセージを入力できます。",
+                created_at: new Date().toISOString()
+            },
+            {
                 id: "sample-2",
-                author: "テスト投稿",
-                content: "「＋ テキストを追加する」または「もっと見る」を押すと全画面で表示されます。",
+                author: "匿名",
+                content: "「テキストを追加する」または「もっと見る」から全画面表示に切り替えられます。",
                 created_at: new Date(Date.now() - 3600 * 1000).toISOString()
             }
         ];
 
         let currentPosts = [];
 
-        // DOM要素
         const previewPostList = document.getElementById("previewPostList");
         const allPostList = document.getElementById("allPostList");
         const boardStatusText = document.getElementById("boardStatusText");
@@ -566,7 +625,7 @@
             if (!posts || posts.length === 0) {
                 const empty = document.createElement("div");
                 empty.className = "post-item";
-                empty.textContent = "まだ投稿はありません。最初のテキストを追加してみましょう！";
+                empty.textContent = "まだ投稿はありません。";
                 container.appendChild(empty);
                 return;
             }
@@ -598,21 +657,18 @@
         }
 
         function updateViews() {
-            // 通常画面は最新3件をプレビュー表示
             renderPostItems(previewPostList, currentPosts.slice(0, 3));
-            // 全画面表示は全件表示
             renderPostItems(allPostList, currentPosts);
 
-            const countText = `現在の投稿数：${currentPosts.length}件`;
+            const countText = `投稿数：${currentPosts.length}件`;
             const modeNote = isSupabaseConfigured
-                ? "（Supabaseクラウド同期中）"
-                : "（サンプル表示中：Supabaseキーを設定するとクラウド保存されます）";
+                ? "（Supabase同期中）"
+                : "（プレビュー表示：anonキー設定後にクラウド保存が有効になります）";
 
             boardStatusText.textContent = `${countText} ${modeNote}`;
             fullscreenStatusText.textContent = `${countText} ${modeNote}`;
         }
 
-        // サイト訪問時に投稿を読み込む
         async function loadPosts() {
             if (!isSupabaseConfigured) {
                 currentPosts = [...samplePosts];
@@ -620,7 +676,7 @@
                 return;
             }
 
-            boardStatusText.textContent = "Supabaseから投稿を読み込んでいます...";
+            boardStatusText.textContent = "投稿を読み込んでいます...";
             const { data, error } = await supabaseClient
                 .from(TABLE_NAME)
                 .select("id, author, content, created_at")
@@ -629,7 +685,7 @@
 
             if (error) {
                 console.error("読み込みエラー:", error);
-                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabaseの設定やテーブルを確認してください。";
+                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabaseの設定を確認してください。";
                 return;
             }
 
@@ -637,7 +693,6 @@
             updateViews();
         }
 
-        // 全画面モードを開く（mode: "add" | "more"）
         function openFullscreen(mode) {
             clearBanner();
             boardFullscreen.classList.add("active");
@@ -649,12 +704,11 @@
                 fullscreenFormCard.style.display = "block";
                 setTimeout(() => messageInput.focus(), 50);
             } else {
-                fullscreenTitle.textContent = "掲示板（すべて見る）";
+                fullscreenTitle.textContent = "掲示板（全件表示）";
                 fullscreenFormCard.style.display = "block";
             }
         }
 
-        // 全画面モードを閉じる（左上の戻るボタン）
         function closeFullscreen() {
             boardFullscreen.classList.remove("active");
             boardFullscreen.setAttribute("aria-hidden", "true");
@@ -666,7 +720,6 @@
         openMoreFullscreenBtn.addEventListener("click", () => openFullscreen("more"));
         closeFullscreenBtn.addEventListener("click", closeFullscreen);
 
-        // 新規テキスト追加
         postForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             clearBanner();
@@ -692,9 +745,9 @@
                 currentPosts = [newPost, ...currentPosts];
                 updateViews();
                 messageInput.value = "";
-                showBanner("success", "追加しました！（※Supabase未設定のため、現在は画面上のみに追加されています）");
+                showBanner("success", "追加しました（anonキー未設定のため画面上のみ反映）。");
                 submitPostBtn.disabled = false;
-                submitPostBtn.textContent = "掲示板に追加する";
+                submitPostBtn.textContent = "追加する";
                 return;
             }
 
@@ -705,7 +758,7 @@
                 .single();
 
             submitPostBtn.disabled = false;
-            submitPostBtn.textContent = "掲示板に追加する";
+            submitPostBtn.textContent = "追加する";
 
             if (error) {
                 console.error("追加エラー:", error);
@@ -721,10 +774,9 @@
 
             updateViews();
             messageInput.value = "";
-            showBanner("success", "掲示板にテキストを追加しました！");
+            showBanner("success", "掲示板に追加しました。");
         });
 
-        // 初期読み込み
         loadPosts();
     </script>
 </body>
