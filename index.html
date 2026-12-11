@@ -1536,7 +1536,7 @@
 
             if (error) {
                 console.error("読み込みエラー:", error);
-                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabase側のテーブル・RLS設定を確認してください。";
+                boardStatusText.textContent = "投稿の読み込みに失敗しました。Supabaseとの連携時にセキュリティ（RLS）設定に問題がある可能性があります。";
                 return;
             }
 
