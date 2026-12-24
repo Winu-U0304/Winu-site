@@ -164,7 +164,7 @@
             overflow: hidden;
             box-shadow: 0 2px 6px rgb(40, 105, 0);
             text-decoration: none;
-            color: #ff0000;
+            color: #ffffff;
             transition: transform 0.2s, box-shadow 0.2s;
             display: flex;
             flex-direction: column;
@@ -738,6 +738,27 @@
             background-attachment: fixed;
         }
 
+        /* 緑と赤が交互に流れるゲームカード */
+        .game-card {
+            background:
+                linear-gradient(
+                    135deg,
+                    #176443 0%,
+                    #2f8055 24%,
+                    #a52d43 52%,
+                    #c94a58 72%,
+                    #176443 100%
+                ) !important;
+            background-size: 220% 220% !important;
+            background-position: 0% 50%;
+            animation: christmas-card-gradient 9s ease-in-out infinite;
+        }
+
+        @keyframes christmas-card-gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
         /* 主要ボタン・小型ボタン・タブ・戻るボタンを統一 */
         button,
         .btn-gold,
@@ -749,9 +770,26 @@
         .tab-btn {
             color: #fff !important;
             border: 1px solid rgba(255, 255, 255, .24) !important;
-            background: linear-gradient(115deg, #a92e3c 0%, #8f2639 47%, #176443 100%) !important;
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(255, 255, 255, .82) 0%,
+                    #c34a58 18%,
+                    #9a293f 38%,
+                    rgba(255, 255, 255, .72) 50%,
+                    #268158 68%,
+                    #176443 82%,
+                    rgba(255, 255, 255, .62) 100%
+                ) !important;
+            background-size: 260% 260% !important;
+            background-position: 0% 50%;
             box-shadow: 0 3px 9px rgba(35, 70, 49, .16);
-            transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+            transition: transform .16s ease, box-shadow .16s ease, filter .16s ease, background-position .6s ease;
+            animation: christmas-button-gradient 7s ease-in-out infinite;
+        }
+        @keyframes christmas-button-gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
         button:hover:not(:disabled),
         .btn-gold:hover,
@@ -762,7 +800,18 @@
         .back-btn:hover,
         .tab-btn:hover {
             color: #fff !important;
-            background: linear-gradient(115deg, #c13a48 0%, #a52d43 46%, #218052 100%) !important;
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(255, 255, 255, .92) 0%,
+                    #d15864 18%,
+                    #b33a4d 38%,
+                    rgba(255, 255, 255, .82) 50%,
+                    #3b9469 68%,
+                    #288159 82%,
+                    rgba(255, 255, 255, .78) 100%
+                ) !important;
+            background-size: 260% 260% !important;
             box-shadow: 0 5px 13px rgba(35, 70, 49, .24);
             filter: brightness(1.04);
             transform: translateY(-1px);
@@ -787,7 +836,17 @@
 
         /* 選択中タブは少し明るく */
         .tab-btn.active {
-            background: linear-gradient(115deg, #c44850 0%, #a63246 48%, #258052 100%) !important;
+            background:
+                linear-gradient(
+                    115deg,
+                    rgba(255, 255, 255, .88) 0%,
+                    #d15864 18%,
+                    #b33a4d 48%,
+                    rgba(255, 255, 255, .78) 62%,
+                    #32835b 82%,
+                    rgba(255, 255, 255, .72) 100%
+                ) !important;
+            background-size: 260% 260% !important;
             box-shadow: inset 0 -3px 0 rgba(255, 226, 163, .9), 0 3px 9px rgba(35, 70, 49, .16);
         }
 
@@ -804,6 +863,12 @@
             button, .btn-gold, .btn-dark, .btn-outline, .btn-danger-sm,
             .contact-button, .back-btn, .tab-btn {
                 transition: none;
+            }
+            .game-card,
+            button, .btn-gold, .btn-dark, .btn-outline, .btn-danger-sm,
+            .contact-button, .back-btn, .tab-btn {
+                animation: none;
+                background-position: 50% 50%;
             }
         }
 
