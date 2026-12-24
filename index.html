@@ -158,13 +158,13 @@
         }
 
         .game-card {
-            background: #ffffff;
+            background: #ff0000;
             border-radius: 12px;
             border: 1px solid #e5e7eb;
             overflow: hidden;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            box-shadow: 0 2px 6px rgb(40, 105, 0);
             text-decoration: none;
-            color: #222;
+            color: #ff0000;
             transition: transform 0.2s, box-shadow 0.2s;
             display: flex;
             flex-direction: column;
@@ -726,6 +726,85 @@
             .christmas-banner { margin: 12px 4px 24px; padding: 24px 14px; }
             .christmas-banner::before { font-size: 62px; }
             .christmas-banner::after { font-size: 82px; }
+        }
+
+
+        /* ===== クリスマス配色 第2弾：背景と全ボタン ===== */
+        body {
+            background:
+                radial-gradient(ellipse at 8% 8%, rgba(190, 45, 58, .10), transparent 38%),
+                radial-gradient(ellipse at 92% 22%, rgba(28, 125, 78, .12), transparent 42%),
+                linear-gradient(145deg, #f7f1f0 0%, #f0f5f0 52%, #f7f1f0 100%);
+            background-attachment: fixed;
+        }
+
+        /* 主要ボタン・小型ボタン・タブ・戻るボタンを統一 */
+        button,
+        .btn-gold,
+        .btn-dark,
+        .btn-outline,
+        .btn-danger-sm,
+        .contact-button,
+        .back-btn,
+        .tab-btn {
+            color: #fff !important;
+            border: 1px solid rgba(255, 255, 255, .24) !important;
+            background: linear-gradient(115deg, #a92e3c 0%, #8f2639 47%, #176443 100%) !important;
+            box-shadow: 0 3px 9px rgba(35, 70, 49, .16);
+            transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+        }
+        button:hover:not(:disabled),
+        .btn-gold:hover,
+        .btn-dark:hover:not(:disabled),
+        .btn-outline:hover,
+        .btn-danger-sm:hover,
+        .contact-button:hover,
+        .back-btn:hover,
+        .tab-btn:hover {
+            color: #fff !important;
+            background: linear-gradient(115deg, #c13a48 0%, #a52d43 46%, #218052 100%) !important;
+            box-shadow: 0 5px 13px rgba(35, 70, 49, .24);
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+        }
+        button:active:not(:disabled),
+        .btn-gold:active,
+        .btn-dark:active:not(:disabled),
+        .btn-outline:active,
+        .btn-danger-sm:active,
+        .contact-button:active,
+        .back-btn:active,
+        .tab-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 4px rgba(35, 70, 49, .18);
+        }
+        button:disabled,
+        .btn-dark:disabled {
+            opacity: .48;
+            filter: grayscale(.25);
+            cursor: not-allowed;
+        }
+
+        /* 選択中タブは少し明るく */
+        .tab-btn.active {
+            background: linear-gradient(115deg, #c44850 0%, #a63246 48%, #258052 100%) !important;
+            box-shadow: inset 0 -3px 0 rgba(255, 226, 163, .9), 0 3px 9px rgba(35, 70, 49, .16);
+        }
+
+        /* 入力欄やカードにもほんのり季節色を追加 */
+        input, textarea, select {
+            accent-color: #24734e;
+        }
+        .profile-card, .board-card, .game-card,
+        .modal-content, .auth-modal-content {
+            border-color: rgba(35, 105, 76, .22);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            button, .btn-gold, .btn-dark, .btn-outline, .btn-danger-sm,
+            .contact-button, .back-btn, .tab-btn {
+                transition: none;
+            }
         }
 
     </style>
