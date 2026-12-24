@@ -648,7 +648,52 @@
             <h2>過去のゲーム作品</h2>
             <p>これまでに制作した作品です。カードをクリックするとページが開きます。</p>
             
-            <div class="grid-container" id="gamesGridContainer"></div>
+            <div class="grid-container" id="gamesGridContainer">
+                <a href="https://winu-u0304.github.io/Ball-Coliseum/" target="_blank" class="game-card">
+                    <img src="MAAIIYA.png" alt="アイコン画像" class="game-image">
+                    <div class="game-title">Ball Coliseum</div>
+                </a>
+                <a href="https://winu-u0304.github.io/List-of-Memorization-Websites/" target="_blank" class="game-card">
+                    <img src="https://winu-u0304.github.io/List-of-Memorization-Websites/%E6%9A%97%E8%A8%98%E3%82%B5%E3%82%A4%E3%83%88%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%E8%83%8C%E6%99%AF%E9%80%8F%E9%81%8E.png" alt="アイコン画像" class="game-image">
+                    <div class="game-title">中学校総復習暗記ポータル</div>
+                </a>
+                <a href="https://winu-u0304.github.io/Q-and-F-Maker/" target="_blank" class="game-card">
+                    <img src="https://winu-u0304.github.io/Q-and-F-Maker/Q%20&%20F%20%20Maker.png" alt="アイコン画像" class="game-image">
+                    <div class="game-title">Q and F  Maker</div>
+                </a>
+                <a href="https://winu-u0304.github.io/Chase-the-Culprit-City-Chase-/" target="_blank" class="game-card">
+                    <img src="City,Cheis.png" alt="アイコン画像" class="game-image">
+                    <div class="game-title">犯人を追え！～シティ・チェイス～</div>
+                </a>
+                <a href="https://winu-u0304.github.io/unpo/" target="_blank" class="game-card">
+                    <img src="KICHIKU.png" alt="game image" class="game-image">
+                    <div class="game-title">超・初見殺し鬼畜ゲーム 極</div>
+                </a>
+                <a href="https://winu-u0304.github.io/BRICK-BREAKER/index.html" target="_blank" class="game-card" style="display:none;">
+                    <img src="BRICK-BREAKER.png" alt="BRICK-BREAKER" class="game-image">
+                    <div class="game-title">BRICK-BREAKER1</div>
+                </a>
+                <a href="https://winu-u0304.github.io/Cat/index.html" target="_blank" class="game-card" style="display:none;">
+                    <img src="Cat.png" alt="Cat" class="game-image">
+                    <div class="game-title">Catの逃亡</div>
+                </a>
+                <a href="https://winu-u0304.github.io/Winucalendar/" target="_blank" class="game-card" style="display:none;">
+                    <img src="winucalendar.png" alt="Winu-calendar" class="game-image">
+                    <div class="game-title">カレンダー記述メモ付</div>
+                </a>
+                <a href="https://winu-u0304.github.io/Winudraw-site/" target="_blank" class="game-card" style="display:none;">
+                    <img src="Winudraw.png" alt="Winu-draw" class="game-image">
+                    <div class="game-title">お絵かきサイト</div>
+                </a>
+                <a href="https://winu-u0304.github.io/WinuFind/" target="_blank" class="game-card" style="display:none;">
+                    <img src="WinuFind.png" alt="WinuFind" class="game-image">
+                    <div class="game-title">WinuFind</div>
+                </a>
+                <a href="https://winu-u0304.github.io/WinuGame/WinuGame.html" target="_blank" class="game-card" style="display:none;">
+                    <img src="small.png" alt="氷上の大冒険" class="game-image">
+                    <div class="game-title">氷上の大冒険</div>
+                </a>
+            </div>
 
             <div class="games-actions" id="gamesActionsBar"></div>
         </section>
@@ -850,77 +895,6 @@
         const COOLDOWN_SECONDS = 15; // 連投制限（秒）
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        // 過去のゲーム作品データ（11作品：10個以上あるため「その他も見る」対象になります）
-        const PAST_GAMES = [
-            {
-                title: "氷上の大冒険",
-                url: "https://winu-u0304.github.io/WinuGame/WinuGame.html",
-                image: "small.png",
-                alt: "氷上の大冒険"
-            },
-            {
-                title: "WinuFind",
-                url: "https://winu-u0304.github.io/WinuFind/",
-                image: "WinuFind.png",
-                alt: "WinuFind"
-            },
-            {
-                title: "お絵かきサイト",
-                url: "https://winu-u0304.github.io/Winudraw-site/",
-                image: "Winudraw.png",
-                alt: "Winu-draw"
-            },
-            {
-                title: "カレンダー記述メモ付",
-                url: "https://winu-u0304.github.io/Winucalendar/",
-                image: "winucalendar.png",
-                alt: "Winu-calendar"
-            },
-            {
-                title: "Catの逃亡",
-                url: "https://winu-u0304.github.io/Cat/index.html",
-                image: "Cat.png",
-                alt: "Cat"
-            },
-            {
-                title: "BRICK-BREAKER1",
-                url: "https://winu-u0304.github.io/BRICK-BREAKER/index.html",
-                image: "BRICK-BREAKER.png",
-                alt: "BRICK-BREAKER"
-            },
-            {
-                title: "超・初見殺し鬼畜ゲーム 極",
-                url: "https://winu-u0304.github.io/unpo/",
-                image: "KICHIKU.png",
-                alt: "game image"
-            },
-            {
-                title: "犯人を追え！～シティ・チェイス～",
-                url: "https://winu-u0304.github.io/Chase-the-Culprit-City-Chase-/",
-                image: "City,Cheis.png",
-                alt: "アイコン画像"
-            },
-            {
-                title: "Q and F  Maker",
-                url: "https://winu-u0304.github.io/Q-and-F-Maker/",
-                image: "https://winu-u0304.github.io/Q-and-F-Maker/Q%20&%20F%20%20Maker.png",
-                alt: "アイコン画像"
-            },
-            {
-                title: "中学校総復習暗記ポータル",
-                url: "https://winu-u0304.github.io/List-of-Memorization-Websites/",
-                image: "https://winu-u0304.github.io/List-of-Memorization-Websites/%E6%9A%97%E8%A8%98%E3%82%B5%E3%82%A4%E3%83%88%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3%E8%83%8C%E6%99%AF%E9%80%8F%E9%81%8E.png",
-                alt: "アイコン画像"
-            },
-            {
-                title: "Ball Coliseum",
-                url: "https://winu-u0304.github.io/Ball-Coliseum/",
-                image: "MAAIIYA.png",
-                alt: "アイコン画像"
-            }
-        ];
-
 
         let currentPosts = [];
         let currentSession = null;
@@ -1355,38 +1329,21 @@
             showAccountBanner("success", "ログアウトしました。");
         });
 
-        // ===== ゲーム作品表示（通常5個まで / ログインで全件 / すべて見るはログイン必須） =====
-        function createGameCardElement(game) {
-            const a = document.createElement("a");
-            a.href = game.url;
-            a.target = "_blank";
-            a.className = "game-card";
-
-            const img = document.createElement("img");
-            img.src = game.image;
-            img.alt = game.alt || game.title;
-            img.className = "game-image";
-
-            const titleDiv = document.createElement("div");
-            titleDiv.className = "game-title";
-            titleDiv.textContent = game.title;
-
-            a.appendChild(img);
-            a.appendChild(titleDiv);
-            return a;
-        }
-
+        // ===== ゲーム作品表示（HTML直接記述を維持・ログインで全件表示切替） =====
         function openGamesFullscreen() {
             if (!isLoggedIn()) {
                 openAccountModal("login");
                 showAccountBanner("error", "すべて見るにはログインが必要です。");
                 return;
             }
+            const cards = Array.from(gamesGridContainer.querySelectorAll(".game-card"));
             allGamesGridContainer.innerHTML = "";
-            PAST_GAMES.forEach((game) => {
-                allGamesGridContainer.appendChild(createGameCardElement(game));
+            cards.forEach((card) => {
+                const clone = card.cloneNode(true);
+                clone.style.display = "flex";
+                allGamesGridContainer.appendChild(clone);
             });
-            gamesFullscreenCount.textContent = `全 ${PAST_GAMES.length} 作品`;
+            gamesFullscreenCount.textContent = `全 ${cards.length} 作品`;
             gamesFullscreen.classList.add("active");
             gamesFullscreen.setAttribute("aria-hidden", "false");
             document.body.style.overflow = "hidden";
@@ -1401,16 +1358,18 @@
         closeGamesFullscreenBtn.addEventListener("click", closeGamesFullscreen);
 
         function updateGamesSection() {
-            gamesGridContainer.innerHTML = "";
-            gamesActionsBar.innerHTML = "";
+            const cards = Array.from(gamesGridContainer.querySelectorAll(".game-card"));
+            const totalCount = cards.length;
+            const visibleCount = isLoggedIn() ? totalCount : Math.min(5, totalCount);
 
-            const visibleGames = isLoggedIn() ? PAST_GAMES : PAST_GAMES.slice(0, 5);
-            visibleGames.forEach((game) => {
-                gamesGridContainer.appendChild(createGameCardElement(game));
+            cards.forEach((card, index) => {
+                card.style.display = index < visibleCount ? "flex" : "none";
             });
 
+            gamesActionsBar.innerHTML = "";
+
             if (!isLoggedIn()) {
-                if (PAST_GAMES.length > 5) {
+                if (totalCount > 5) {
                     const loginForAllBtn = document.createElement("button");
                     loginForAllBtn.type = "button";
                     loginForAllBtn.className = "btn-dark";
@@ -1422,7 +1381,7 @@
                 const allViewBtn = document.createElement("button");
                 allViewBtn.type = "button";
                 allViewBtn.className = "btn-outline";
-                allViewBtn.textContent = PAST_GAMES.length >= 10 ? "その他も見る（全画面）" : "すべて見る（全画面）";
+                allViewBtn.textContent = totalCount >= 10 ? "その他も見る（全画面）" : "すべて見る（全画面）";
                 allViewBtn.addEventListener("click", openGamesFullscreen);
                 gamesActionsBar.appendChild(allViewBtn);
             }
@@ -1430,8 +1389,8 @@
             const note = document.createElement("span");
             note.className = "games-note";
             note.textContent = isLoggedIn()
-                ? `ログイン中：全 ${PAST_GAMES.length} 作品を表示中`
-                : `未ログイン時は ${visibleGames.length} / ${PAST_GAMES.length} 作品を表示中（全件表示はログイン必須）`;
+                ? `ログイン中：全 ${totalCount} 作品を表示中`
+                : `未ログイン時は ${visibleCount} / ${totalCount} 作品を表示中（全件表示はログイン必須）`;
             gamesActionsBar.appendChild(note);
         }
 
